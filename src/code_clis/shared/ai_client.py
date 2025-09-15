@@ -161,8 +161,9 @@ Please provide only the converted Markdown content without any additional explan
     ) -> str:
         prompt = self._create_conversion_prompt(content, style, preserve_formatting)
 
-        system_prompt = """You are an expert document converter specialized in converting various document formats to clean, well-structured Markdown. 
-        
+        system_prompt = """You are an expert document converter specialized in converting various document formats to clean, well-structured Markdown.
+
+
         Focus on:
         - Accurate content preservation
         - Proper Markdown syntax

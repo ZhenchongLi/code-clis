@@ -176,7 +176,7 @@ class FileProcessor:
                     continue
             raise ValueError(
                 f"Could not decode file {file_path} with any supported encoding"
-            )
+            ) from None
 
     @staticmethod
     def write_text_file(

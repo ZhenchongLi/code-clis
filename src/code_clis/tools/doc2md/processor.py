@@ -258,7 +258,7 @@ class Doc2mdProcessor:
 
     def _generate_metadata(self, input_file: Path, ai_provider: str, style: str) -> str:
         """Generate metadata header for converted document"""
-        return f"""<!-- 
+        return f"""<!--
 This document was converted from {input_file.name} to Markdown
 using Claude CLI Tools with the following settings:
 
