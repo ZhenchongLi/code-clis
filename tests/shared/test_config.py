@@ -7,14 +7,14 @@ from pathlib import Path
 import pytest
 import yaml
 
-from claude_clis.shared.config import Config, ConfigManager
+from code_clis.shared.config import Config, ConfigManager
 
 
 @pytest.fixture
 def temp_config_dir():
     """Create a temporary config directory for testing"""
     with tempfile.TemporaryDirectory() as tmpdir:
-        config_dir = Path(tmpdir) / ".claude-clis"
+        config_dir = Path(tmpdir) / ".code-clis"
         config_dir.mkdir()
         yield config_dir
 
@@ -82,7 +82,7 @@ def test_get_ai_provider_priority(config_manager, monkeypatch):
     assert config_manager.get_ai_provider() == "gemini"
     
     # Test environment variable override
-    monkeypatch.setenv("CLAUDE_CLIS_AI_PROVIDER", "ollama")
+    monkeypatch.setenv("CODE_CLIS_AI_PROVIDER", "ollama")
     assert config_manager.get_ai_provider() == "ollama"
     
     # Test explicit override

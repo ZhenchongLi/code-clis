@@ -1,4 +1,4 @@
-# Claude CLI Tools
+# Code CLI Tools
 
 A modern collection of AI-powered CLI tools for document processing, content generation, and more. Built with Python 3.11+, powered by multiple AI providers (Gemini, Ollama, Anthropic Claude).
 
@@ -13,136 +13,168 @@ A modern collection of AI-powered CLI tools for document processing, content gen
 
 ## Available Tools
 
-### doc2md - Document to Markdown Converter
+### 🦙 ollama - Ollama Management
+
+Manage Ollama server and models with convenient CLI commands:
+
+```bash
+# Server management
+uv run ./code-clis ollama start     # Start Ollama server
+uv run ./code-clis ollama stop      # Stop Ollama server
+uv run ./code-clis ollama status    # Check server status
+
+# Model management
+uv run ./code-clis ollama models    # List local models
+uv run ./code-clis ollama pull llama3.2  # Pull a model
+
+# Interactive usage
+uv run ./code-clis ollama run llama3.2  # Interactive chat
+uv run ./code-clis ollama run llama3.2 --prompt "Hello, how are you?"  # One-shot
+```
+
+### 📄 doc2md - Document to Markdown Converter
 
 Convert PDF and DOCX documents to clean, AI-processed Markdown:
 
 ```bash
 # Convert a single document
-claude-clis doc2md convert document.pdf -o output.md
+uv run ./code-clis doc2md convert document.pdf -o output.md
 
 # Batch convert all documents in a directory
-claude-clis doc2md batch /path/to/docs/ --output-dir ./markdown/
+uv run ./code-clis doc2md batch /path/to/docs/ --output-dir ./markdown/
 
 # Use specific AI provider
-claude-clis doc2md convert document.pdf --ai-provider ollama
+uv run ./code-clis doc2md convert document.pdf --ai-provider ollama
 
 # Different output styles
-claude-clis doc2md convert document.pdf --style academic
+uv run ./code-clis doc2md convert document.pdf --style academic
 ```
 
 **Supported formats:** PDF, DOCX, DOC, TXT, MD
 
-## Installation
+## Installation & Usage
+
+### 🚀 Quick Start (Recommended - No Installation Required)
+
+Like `uv`, you can run `code-clis` directly from source without installation:
+
+```bash
+# Clone the repository
+git clone https://github.com/your-username/code-clis.git
+cd code-clis
+
+# Install dependencies (one-time setup)
+./install-deps.py
+
+# Run directly with uv (recommended)
+uv run ./code-clis --help
+uv run ./code-clis ollama status
+uv run ./code-clis doc2md convert file.pdf
+
+# Or run directly (if dependencies are installed)
+./code-clis --help
+./code-clis ollama status
+```
 
 ### Prerequisites
 
 - Python 3.11 or higher
+- `uv` package manager (recommended) or `pip`
 
-### Install with pipx (Recommended)
+### Alternative Installation Methods
 
-[pipx](https://pipx.pypa.io/) is the best way to install CLI tools like claude-clis. It creates an isolated environment for each tool while making the commands globally available.
+#### Install with pipx
 
 ```bash
 # Install pipx if you haven't already
 pip install pipx
 pipx ensurepath
 
-# Install claude-clis from PyPI (when published)
-pipx install claude-clis
+# Install code-clis from PyPI (when published)
+pipx install code-clis
 
 # Or install directly from GitHub
-pipx install git+https://github.com/your-username/claude-clis.git
-
-# Upgrade to latest version
-pipx upgrade claude-clis
-
-# Uninstall cleanly
-pipx uninstall claude-clis
+pipx install git+https://github.com/your-username/code-clis.git
 ```
 
-### Alternative Installation Methods
-
-#### Install with uv
+#### Install with uv/pip for Development
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/claude-clis.git
-cd claude-clis
+git clone https://github.com/your-username/code-clis.git
+cd code-clis
 
 # Install in development mode
 uv pip install -e .
+# or: pip install -e .
 
-# Or install from PyPI (when published)
-uv add claude-clis
+# Then use normally
+code-clis --help
 ```
 
-#### Install with pip
+### Usage Methods Comparison
 
-```bash
-# From PyPI (when published)
-pip install claude-clis
-
-# Or from source
-pip install git+https://github.com/your-username/claude-clis.git
-```
-
-### Installation Comparison
-
-| Method | Best For | Pros | Cons |
-|--------|----------|------|------|
-| **pipx** | End users | Isolated environment, global commands | Requires pipx installation |
-| **uv** | Developers | Fast, modern package management | Newer tool |
-| **pip** | Traditional setup | Widely available | May cause dependency conflicts |
+| Method | Best For | Command Example |
+|--------|----------|-----------------|
+| **Direct run (recommended)** | Quick usage, no system changes | `uv run ./code-clis ollama status` |
+| **pipx** | System-wide installation | `code-clis ollama status` |
+| **Development install** | Development/customization | `code-clis ollama status` |
 
 ## Quick Start
 
-### 1. Initialize Configuration
+### 1. Get Started Immediately
+
+```bash
+# Clone and run
+git clone https://github.com/your-username/code-clis.git
+cd code-clis
+
+# List available tools
+uv run ./code-clis list
+
+# Manage Ollama server and models
+uv run ./code-clis ollama start
+uv run ./code-clis ollama status
+uv run ./code-clis ollama run llama3.2
+
+# Convert documents
+uv run ./code-clis doc2md convert document.pdf
+```
+
+### 2. Initialize Configuration
 
 ```bash
 # Set up configuration with guided setup
-claude-clis config init
+uv run ./code-clis config init
 
 # Or manually configure your preferred AI provider
-claude-clis config set ai.provider gemini
-claude-clis config set ai.gemini.api_key YOUR_API_KEY
-```
-
-### 2. Convert Your First Document
-
-```bash
-# Convert a PDF to Markdown
-claude-clis doc2md convert document.pdf
-
-# View document info before conversion
-claude-clis doc2md info document.pdf
-
-# Test your setup
-claude-clis doc2md test
+uv run ./code-clis config set ai.provider gemini
+uv run ./code-clis config set ai.gemini.api_key YOUR_API_KEY
 ```
 
 ### 3. Explore Available Tools
 
 ```bash
 # List all available tools
-claude-clis list
+uv run ./code-clis list
 
 # Get help for any command
-claude-clis doc2md --help
-claude-clis config --help
+uv run ./code-clis doc2md --help
+uv run ./code-clis ollama --help
+uv run ./code-clis config --help
 ```
 
 ## Configuration
 
-Claude CLI Tools uses a YAML configuration file located at `~/.claude-clis/config.yaml`.
+Code CLI Tools uses a YAML configuration file located at `~/.code-clis/config.yaml`.
 
 ### AI Provider Setup
 
 #### Gemini (Recommended - Free tier available)
 
 ```bash
-claude-clis config set ai.provider gemini
-claude-clis config set ai.gemini.api_key YOUR_GEMINI_API_KEY
+code-clis config set ai.provider gemini
+code-clis config set ai.gemini.api_key YOUR_GEMINI_API_KEY
 ```
 
 Get your API key at: [Google AI Studio](https://makersuite.google.com/app/apikey)
@@ -154,72 +186,97 @@ Get your API key at: [Google AI Studio](https://makersuite.google.com/app/apikey
 ollama serve
 ollama pull llama3.2
 
-# Configure Claude CLI Tools
-claude-clis config set ai.provider ollama
-claude-clis config set ai.ollama.model llama3.2:latest
+# Configure Code CLI Tools
+code-clis config set ai.provider ollama
+code-clis config set ai.ollama.model llama3.2:latest
 ```
 
 #### Anthropic Claude
 
 ```bash
-claude-clis config set ai.provider anthropic
-claude-clis config set ai.anthropic.api_key YOUR_CLAUDE_API_KEY
+code-clis config set ai.provider anthropic
+code-clis config set ai.anthropic.api_key YOUR_CLAUDE_API_KEY
 ```
 
 Get your API key at: [Anthropic Console](https://console.anthropic.com/)
 
-## Claude Code Integration
+## AI Tools Integration
 
-Integrate claude-clis commands directly into Claude Code sessions for seamless usage.
+Integrate `code-clis` with various AI tools for seamless automation and workflow enhancement.
 
-### Register Commands
+### Claude Code Integration (Recommended)
 
-```bash
-# Register all claude-clis commands to Claude Code
-claude-clis claude-code register
-
-# Use custom command names
-claude-clis claude-code register --name my-tools
-
-# Force override existing commands
-claude-clis claude-code register --force
-```
-
-### Manage Registered Commands
+Integrate directly with Anthropic's Claude Code for the best experience:
 
 ```bash
-# List registered commands
-claude-clis claude-code list
+# Register all commands to Claude Code
+code-clis claude-code register
 
 # Check integration status
-claude-clis claude-code status
-
-# Unregister commands
-claude-clis claude-code unregister
-
-# Unregister all commands
-claude-clis claude-code unregister --all
+code-clis claude-code status
 ```
 
-### Usage in Claude Code
+**Available slash commands in Claude Code:**
 
-After registration, use these slash commands in Claude Code:
+📄 **Document Tools:**
+- `/code-clis-doc2md <file.pdf>` - Convert documents to Markdown
+- `/code-clis-doc2md-batch <directory>` - Batch convert documents
 
+🦙 **Ollama Management:**
+- `/code-clis-ollama-start` - Start Ollama server
+- `/code-clis-ollama-status` - Check server status
+- `/code-clis-ollama-models` - List available models
+- `/code-clis-ollama-pull <model>` - Pull a model
+- `/code-clis-ollama-run <model> --prompt "Hello"` - Run model with prompt
+
+⚙️ **Configuration:**
+- `/code-clis-config show` - Show current configuration
+- `/code-clis-help` - Get help
+
+### Universal Command Line Integration
+
+For other AI tools (GitHub Copilot, OpenAI Codex, etc.), use direct commands:
+
+```bash
+# Direct usage
+uv run ./code-clis ollama start
+uv run ./code-clis doc2md convert file.pdf
+
+# System installation
+code-clis ollama status
+code-clis config show
 ```
-/claude-clis-doc2md document.pdf
-/claude-clis-doc2md-batch /path/to/docs/
-/claude-clis-config show
-/claude-clis-help
-```
+
+### Advanced Integration
+
+For custom integrations, see [AI Tools Integration Guide](AI_TOOLS_INTEGRATION.md) for:
+- API integration examples (Python, Node.js)
+- Environment variable configuration
+- Custom workflow setups
+- Troubleshooting guide
 
 ## Development
 
-### Setup Development Environment
+### Quick Setup for AI Tools
+
+**For AI self-development (Claude Code, GitHub Codex, Gemini):**
+
+```bash
+# Auto-setup development environment
+./setup-dev.py
+
+# Read the AI development guide
+cat AI_SELF_DEVELOPMENT.md
+
+# Start adding features immediately!
+```
+
+### Manual Setup
 
 ```bash
 # Clone and setup
-git clone https://github.com/your-username/claude-clis.git
-cd claude-clis
+git clone https://github.com/your-username/code-clis.git
+cd code-clis
 
 # Install dependencies
 uv pip install -e .
@@ -227,6 +284,15 @@ uv pip install -e .
 # Install development dependencies
 uv add --dev pytest mypy black ruff pytest-cov
 ```
+
+### AI Collaboration
+
+This project is specifically designed for AI-human collaboration:
+
+- 📖 **[AI_SELF_DEVELOPMENT.md](AI_SELF_DEVELOPMENT.md)** - Complete guide for AI to add features
+- 🏗️ **[.claude-project](.claude-project)** - Claude Code project configuration
+- 📊 **[PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md)** - Architecture and roadmap
+- 🔧 **`./setup-dev.py`** - One-command development environment setup
 
 ### Run Tests
 

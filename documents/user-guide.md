@@ -1,6 +1,6 @@
-# Claude CLI Tools 使用手册
+# Code CLI Tools 使用手册
 
-Claude CLI Tools 是一个现代的 AI 驱动命令行工具集合，用于文档处理、内容生成等任务。支持多种 AI 服务提供商（Gemini、Ollama、Anthropic Claude）。
+Code CLI Tools 是一个现代的 AI 驱动命令行工具集合，用于文档处理、内容生成等任务。支持多种 AI 服务提供商（Gemini、Ollama、Anthropic Claude）。
 
 ## 📋 目录
 
@@ -131,7 +131,7 @@ claude-clis config --help
 
 ## ⚙️ 配置管理
 
-Claude CLI Tools 使用位于 `~/.claude-clis/config.yaml` 的 YAML 配置文件。
+Code CLI Tools 使用位于 `~/.claude-clis/config.yaml` 的 YAML 配置文件。
 
 ### AI 服务商设置
 
@@ -151,7 +151,7 @@ claude-clis config set ai.gemini.api_key YOUR_GEMINI_API_KEY
 ollama serve
 ollama pull llama3.2
 
-# 配置 Claude CLI Tools
+# 配置 Code CLI Tools
 claude-clis config set ai.provider ollama
 claude-clis config set ai.ollama.model llama3.2:latest
 ```
@@ -389,7 +389,7 @@ uv add --dev pytest mypy black ruff pytest-cov
 uv run pytest
 
 # 运行测试并生成覆盖率报告
-uv run pytest --cov=claude_clis
+uv run pytest --cov=code_clis
 
 # 类型检查
 uv run mypy src/
@@ -404,7 +404,7 @@ uv run black src/
 ```
 claude-clis/
 ├── src/
-│   └── claude_clis/
+│   └── code_clis/
 │       ├── main.py              # 主入口点
 │       ├── commands/            # 命令模块
 │       │   └── claude_code.py   # Claude Code 集成
@@ -421,9 +421,9 @@ claude-clis/
 
 ### 添加新工具
 
-1. 在 `src/claude_clis/tools/` 下创建新目录
+1. 在 `src/code_clis/tools/` 下创建新目录
 2. 实现工具的核心功能和 CLI 接口
-3. 在 `src/claude_clis/main.py` 中注册工具
+3. 在 `src/code_clis/main.py` 中注册工具
 4. 添加相应的测试
 
 ### 贡献指南

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from claude_clis.tools.doc2md.markdown_writer import MarkdownWriter
+from code_clis.tools.doc2md.markdown_writer import MarkdownWriter
 
 
 @pytest.fixture

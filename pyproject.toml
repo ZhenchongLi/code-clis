@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "claude-clis"
+name = "code-clis"
 version = "0.1.0"
 description = "A modern collection of AI-powered CLI tools for document processing, content generation, and more"
 readme = "README.md"
@@ -12,7 +12,7 @@ requires-python = ">=3.11"
 authors = [
     {name = "Claude CLI Tools", email = "noreply@example.com"}
 ]
-keywords = ["cli", "ai", "tools", "document-processing", "markdown", "pdf", "docx", "pipx", "claude"]
+keywords = ["cli", "ai", "tools", "document-processing", "markdown", "pdf", "docx", "pipx", "code"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
@@ -44,6 +44,7 @@ dependencies = [
     "pymupdf4llm",
     "rich-click>=1.8.0",
     "socksio>=1.0.0",
+    "orjson>=3.10.0",
 ]
 
 [project.optional-dependencies]
@@ -61,16 +62,16 @@ doc2md = [
 ]
 
 [project.scripts]
-claude-clis = "claude_clis.main:main"
+code-clis = "code_clis.main:main"
 
 [project.urls]
-Homepage = "https://github.com/your-username/claude-clis"
-Documentation = "https://github.com/your-username/claude-clis#readme"
-Repository = "https://github.com/your-username/claude-clis"
-Issues = "https://github.com/your-username/claude-clis/issues"
+Homepage = "https://github.com/your-username/code-clis"
+Documentation = "https://github.com/your-username/code-clis#readme"
+Repository = "https://github.com/your-username/code-clis"
+Issues = "https://github.com/your-username/code-clis/issues"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/claude_clis"]
+packages = ["src/code_clis"]
 
 [tool.hatch.envs.default]
 dependencies = [
@@ -155,14 +156,14 @@ python_functions = ["test_*"]
 addopts = [
     "--strict-markers",
     "--strict-config",
-    "--cov=claude_clis",
+    "--cov=code_clis",
     "--cov-report=term-missing",
     "--cov-report=html",
     "--cov-fail-under=80",
 ]
 
 [tool.coverage.run]
-source = ["claude_clis"]
+source = ["code_clis"]
 branch = true
 
 [tool.coverage.report]
@@ -177,4 +178,13 @@ exclude_lines = [
     "if __name__ == .__main__.:",
     "class .*\\bProtocol\\):",
     "@(abc\\.)?abstractmethod",
+]
+
+[dependency-groups]
+dev = [
+    "black>=25.1.0",
+    "mypy>=1.17.1",
+    "pytest>=8.4.1",
+    "pytest-cov>=6.2.1",
+    "ruff>=0.12.10",
 ]

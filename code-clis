@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""
+Code CLI Tools - Portable entry point
+
+This script allows users to run code-clis directly from source without installation,
+similar to how uv works.
+
+Usage:
+    ./code-clis --help
+    ./code-clis ollama status
+    ./code-clis doc2md convert file.pdf
+"""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+# Get script directory
+script_dir = Path(__file__).parent.resolve()
+
+def find_python_executable():
+    """Find the correct Python executable to use"""
+    # Check if we have a virtual environment
+    venv_python = script_dir / ".venv" / "bin" / "python"
+    if venv_python.exists():
+        return str(venv_python)
+
+    # Check for different Python executables
+    for py_cmd in ["python3", "python"]:
+        try:
+            result = subprocess.run(
+                [py_cmd, "-c", "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"],
+                capture_output=True,
+                text=True,
+                check=True
+            )
+            version = tuple(map(int, result.stdout.strip().split('.')))
+            if version >= (3, 11):
+                return py_cmd
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            continue
+
+    return None
+
+def run_with_uv():
+    """Try to run with uv run"""
+    try:
+        cmd = ["uv", "run", "python", "-m", "src.code_clis.main"] + sys.argv[1:]
+        os.execvp("uv", cmd)
+    except FileNotFoundError:
+        return False
+
+def main():
+    """Main entry point"""
+    # First try uv run (most reliable)
+    if run_with_uv():
+        return
+
+    # Find appropriate Python executable
+    python_exe = find_python_executable()
+    if not python_exe:
+        print("❌ Error: Python 3.11 or higher not found", file=sys.stderr)
+        sys.exit(1)
+
+    # Set up environment
+    env = os.environ.copy()
+    env['PYTHONPATH'] = str(script_dir / "src")
+
+    # Run the CLI with proper Python executable
+    try:
+        cmd = [python_exe, "-m", "code_clis.main"] + sys.argv[1:]
+        os.execvpe(python_exe, cmd, env)
+    except Exception as e:
+        print(f"❌ Error running CLI: {e}", file=sys.stderr)
+        print("\n📦 Try installing dependencies first:", file=sys.stderr)
+        print("   uv pip install -e .", file=sys.stderr)
+        print("   or: ./install-deps.py", file=sys.stderr)
+        print("\n🔄 Or use uv run directly:", file=sys.stderr)
+        print("   uv run ./code-clis --help", file=sys.stderr)
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()
