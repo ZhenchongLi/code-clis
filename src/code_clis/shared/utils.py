@@ -1,20 +1,34 @@
 from __future__ import annotations
 
-import os
 import re
 from pathlib import Path
 from typing import Any
 
-import rich.console
-import rich.progress
-import rich.table
+try:
+    import orjson as json
+
+    def dumps(obj: Any) -> str:
+        return json.dumps(obj).decode("utf-8")
+
+    def loads(s: str) -> Any:
+        return json.loads(s)
+
+except ImportError:
+    import json
+
+    def dumps(obj: Any) -> str:
+        return json.dumps(obj, ensure_ascii=False, indent=2)
+
+    def loads(s: str) -> Any:
+        return json.loads(s)
+
+
 from rich.console import Console
 from rich.panel import Panel
 from rich.progress import Progress, SpinnerColumn, TextColumn
 from rich.prompt import Confirm, Prompt
 from rich.syntax import Syntax
 from rich.table import Table
-
 
 console = Console()
 
@@ -65,19 +79,19 @@ def create_progress_bar(description: str = "Processing...") -> Progress:
 def format_file_size(size_bytes: int) -> str:
     if size_bytes == 0:
         return "0 B"
-    
+
     size_names = ["B", "KB", "MB", "GB"]
     i = 0
     while size_bytes >= 1024 and i < len(size_names) - 1:
         size_bytes /= 1024.0
         i += 1
-    
+
     return f"{size_bytes:.1f} {size_names[i]}"
 
 
 def sanitize_filename(filename: str) -> str:
-    filename = re.sub(r'[<>:"/\\|?*]', '_', filename)
-    filename = filename.strip('. ')
+    filename = re.sub(r'[<>:"/\\|?*]', "_", filename)
+    filename = filename.strip(". ")
     return filename[:255] if len(filename) > 255 else filename
 
 
@@ -92,23 +106,21 @@ def get_file_extension(file_path: Path | str) -> str:
 
 
 def is_supported_document(file_path: Path | str) -> bool:
-    supported_extensions = {'.pdf', '.docx', '.doc', '.txt', '.md'}
+    supported_extensions = {".pdf", ".docx", ".doc", ".txt", ".md"}
     return get_file_extension(file_path) in supported_extensions
 
 
 def find_files(
-    directory: Path | str, 
-    patterns: list[str] | None = None, 
-    recursive: bool = True
+    directory: Path | str, patterns: list[str] | None = None, recursive: bool = True
 ) -> list[Path]:
     directory = Path(directory)
-    
+
     if not directory.exists():
         return []
-    
+
     files = []
     glob_pattern = "**/*" if recursive else "*"
-    
+
     for file_path in directory.glob(glob_pattern):
         if file_path.is_file():
             if patterns:
@@ -116,7 +128,7 @@ def find_files(
                     files.append(file_path)
             else:
                 files.append(file_path)
-    
+
     return sorted(files)
 
 
@@ -127,13 +139,13 @@ def create_table(
     show_header: bool = True,
 ) -> Table:
     table = Table(title=title, show_header=show_header)
-    
+
     for column in columns:
         table.add_column(column)
-    
+
     for row in rows:
         table.add_row(*row)
-    
+
     return table
 
 
@@ -151,31 +163,33 @@ class FileProcessor:
     @staticmethod
     def read_text_file(file_path: Path | str, encoding: str = "utf-8") -> str:
         try:
-            with open(file_path, "r", encoding=encoding) as f:
+            with open(file_path, encoding=encoding) as f:
                 return f.read()
         except UnicodeDecodeError:
             # Try alternative encodings
             encodings = ["utf-8-sig", "latin-1", "cp1252"]
             for enc in encodings:
                 try:
-                    with open(file_path, "r", encoding=enc) as f:
+                    with open(file_path, encoding=enc) as f:
                         return f.read()
                 except UnicodeDecodeError:
                     continue
-            raise ValueError(f"Could not decode file {file_path} with any supported encoding")
+            raise ValueError(
+                f"Could not decode file {file_path} with any supported encoding"
+            ) from None
 
     @staticmethod
     def write_text_file(
-        file_path: Path | str, 
-        content: str, 
+        file_path: Path | str,
+        content: str,
         encoding: str = "utf-8",
-        create_dirs: bool = True
+        create_dirs: bool = True,
     ) -> None:
         file_path = Path(file_path)
-        
+
         if create_dirs:
             file_path.parent.mkdir(parents=True, exist_ok=True)
-        
+
         with open(file_path, "w", encoding=encoding) as f:
             f.write(content)
 
@@ -183,31 +197,35 @@ class FileProcessor:
     def backup_file(file_path: Path | str, suffix: str = ".bak") -> Path:
         file_path = Path(file_path)
         backup_path = file_path.with_suffix(file_path.suffix + suffix)
-        
+
         counter = 1
         while backup_path.exists():
             backup_path = file_path.with_suffix(f"{file_path.suffix}{suffix}.{counter}")
             counter += 1
-        
+
         if file_path.exists():
             file_path.rename(backup_path)
             return backup_path
-        
+
         raise FileNotFoundError(f"File {file_path} does not exist")
 
 
-def validate_output_path(output_path: str | None, input_path: str, default_extension: str = ".md") -> Path:
+def validate_output_path(
+    output_path: str | None, input_path: str, default_extension: str = ".md"
+) -> Path:
     if output_path:
         return Path(output_path)
-    
+
     input_path_obj = Path(input_path)
     return input_path_obj.with_suffix(default_extension)
 
 
-def get_relative_path(file_path: Path | str, base_path: Path | str | None = None) -> str:
+def get_relative_path(
+    file_path: Path | str, base_path: Path | str | None = None
+) -> str:
     file_path = Path(file_path)
     base_path = Path(base_path) if base_path else Path.cwd()
-    
+
     try:
         return str(file_path.relative_to(base_path))
     except ValueError:
@@ -235,14 +253,15 @@ class CLIContext:
         self.verbose: bool = False
         self.quiet: bool = False
         self.dry_run: bool = False
+        self.json_output: bool = False
 
     def log(self, message: str, level: str = "info") -> None:
         if self.quiet:
             return
-        
+
         if level == "debug" and not self.verbose:
             return
-        
+
         if level == "info":
             print_info(message)
         elif level == "success":
@@ -268,3 +287,38 @@ class CLIContext:
 
     def error(self, message: str) -> None:
         self.log(message, "error")
+
+    def output_json(self, data: Any) -> None:
+        """Output data as JSON for AI consumption"""
+        if self.json_output:
+            print(dumps(data))
+        else:
+            # For human-readable output, use rich formatting
+            if isinstance(data, dict):
+                if "status" in data:
+                    if data["status"] == "success":
+                        self.success(data.get("message", ""))
+                    elif data["status"] == "error":
+                        self.error(data.get("message", ""))
+                    else:
+                        self.info(data.get("message", ""))
+
+                if "data" in data:
+                    if isinstance(data["data"], list) and data["data"]:
+                        # Display as table if it's tabular data
+                        first_item = data["data"][0]
+                        if isinstance(first_item, dict):
+                            headers = list(first_item.keys())
+                            rows = [
+                                [str(item.get(h, "")) for h in headers]
+                                for item in data["data"]
+                            ]
+                            print_table("Results", headers, rows)
+                        else:
+                            for item in data["data"]:
+                                print(f"• {item}")
+                    elif isinstance(data["data"], dict):
+                        for key, value in data["data"].items():
+                            print(f"{key}: {value}")
+            else:
+                print(str(data))

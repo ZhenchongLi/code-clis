@@ -1,4 +1,4 @@
-# Claude CLI Tools - 技术实现说明
+# Code CLI Tools - 技术实现说明
 
 ## 📋 目录
 
@@ -19,7 +19,7 @@
 
 ### 基本信息
 
-- **项目名称**: Claude CLI Tools
+- **项目名称**: Code CLI Tools
 - **版本**: 0.1.0
 - **Python版本**: 3.11+
 - **包管理**: uv (推荐) / pip
@@ -46,7 +46,7 @@
 
 ```
 claude-clis/
-├── src/claude_clis/
+├── src/code_clis/
 │   ├── main.py                 # 主入口和CLI路由
 │   ├── shared/                 # 共享组件
 │   │   ├── ai_client.py        # AI客户端抽象层
@@ -101,7 +101,7 @@ graph TD
 
 ### 主入口 (main.py)
 
-**文件路径**: `src/claude_clis/main.py`
+**文件路径**: `src/code_clis/main.py`
 
 #### 关键特性
 
@@ -138,7 +138,7 @@ def config_set(cli_ctx: CLIContext, key: str, value: str) -> None:
 
 ### 工具函数库 (utils.py)
 
-**文件路径**: `src/claude_clis/shared/utils.py`
+**文件路径**: `src/code_clis/shared/utils.py`
 
 #### 功能模块
 
@@ -179,7 +179,7 @@ def config_set(cli_ctx: CLIContext, key: str, value: str) -> None:
 
 ### 设计架构
 
-**文件路径**: `src/claude_clis/shared/ai_client.py`
+**文件路径**: `src/code_clis/shared/ai_client.py`
 
 #### 多提供商支持
 
@@ -265,7 +265,7 @@ def chunk_content(self, content: str, chunk_size: int = 4000) -> list[str]:
 
 ### Pydantic模型定义
 
-**文件路径**: `src/claude_clis/shared/config.py`
+**文件路径**: `src/code_clis/shared/config.py`
 
 #### 分层配置结构
 
@@ -338,7 +338,7 @@ def set_config_value(self, key: str, value: Any) -> None:
 
 ### CLI命令定义
 
-**文件路径**: `src/claude_clis/tools/doc2md/cli.py`
+**文件路径**: `src/code_clis/tools/doc2md/cli.py`
 
 #### 命令结构
 
@@ -374,7 +374,7 @@ def batch(cli_ctx: CLIContext, input_dir: Path, max_concurrent: int, ...):
 
 ### 核心处理器
 
-**文件路径**: `src/claude_clis/tools/doc2md/processor.py`
+**文件路径**: `src/code_clis/tools/doc2md/processor.py`
 
 #### 处理器架构
 
@@ -452,7 +452,7 @@ async def batch_convert(self, max_concurrent: int = 3, **kwargs) -> list[Path]:
 
 #### PDF读取器
 
-**文件路径**: `src/claude_clis/tools/doc2md/readers/pdf.py`
+**文件路径**: `src/code_clis/tools/doc2md/readers/pdf.py`
 
 ```python
 class PDFReader:
@@ -487,7 +487,7 @@ class PDFReader:
 
 #### Word读取器
 
-**文件路径**: `src/claude_clis/tools/doc2md/readers/word.py`
+**文件路径**: `src/code_clis/tools/doc2md/readers/word.py`
 
 ```python
 class WordReader:
@@ -524,7 +524,7 @@ class WordReader:
 
 ### 集成架构
 
-**文件路径**: `src/claude_clis/commands/claude_code.py`
+**文件路径**: `src/code_clis/commands/claude_code.py`
 
 #### 命令注册系统
 
@@ -555,7 +555,7 @@ def create_claude_command(
 @click.option("--force", is_flag=True)
 def register(ctx: CLIContext, name: str, force: bool) -> None:
     # 获取claude-clis可执行文件路径
-    claude_clis_path = shutil.which("claude-clis")
+    code_clis_path = shutil.which("claude-clis")
 
     # 定义要注册的命令
     commands_to_register = [
@@ -564,7 +564,7 @@ def register(ctx: CLIContext, name: str, force: bool) -> None:
             "config": create_claude_command(
                 name=f"/{name}-doc2md",
                 description="Convert documents to Markdown using AI",
-                command=f"{claude_clis_path} doc2md convert {{{{prompt}}}}",
+                command=f"{code_clis_path} doc2md convert {{{{prompt}}}}",
                 tags=["document", "conversion", "ai", "markdown"]
             )
         },
@@ -657,7 +657,7 @@ testpaths = ["tests"]
 addopts = [
     "--strict-markers",
     "--strict-config",
-    "--cov=claude_clis",
+    "--cov=code_clis",
     "--cov-report=term-missing",
     "--cov-report=html",
     "--cov-fail-under=80",
@@ -682,7 +682,7 @@ uv run mypy src/
 uv run pytest
 
 # 生成覆盖率报告
-uv run pytest --cov=claude_clis --cov-report=html
+uv run pytest --cov=code_clis --cov-report=html
 ```
 
 ---
@@ -748,7 +748,7 @@ pip install git+https://github.com/<your-github-username-or-org>/claude-clis.git
 
 ```toml
 [project.scripts]
-claude-clis = "claude_clis.main:main"
+claude-clis = "code_clis.main:main"
 ```
 
 ### 可选依赖
@@ -778,16 +778,16 @@ doc2md = [
 #### 1. 创建工具模块
 
 ```bash
-mkdir -p src/claude_clis/tools/newtool
-touch src/claude_clis/tools/newtool/__init__.py
-touch src/claude_clis/tools/newtool/cli.py
-touch src/claude_clis/tools/newtool/processor.py
+mkdir -p src/code_clis/tools/newtool
+touch src/code_clis/tools/newtool/__init__.py
+touch src/code_clis/tools/newtool/cli.py
+touch src/code_clis/tools/newtool/processor.py
 ```
 
 #### 2. 实现CLI接口
 
 ```python
-# src/claude_clis/tools/newtool/cli.py
+# src/code_clis/tools/newtool/cli.py
 import click
 from ...shared.utils import CLIContext
 
@@ -808,7 +808,7 @@ def process(cli_ctx: CLIContext, input_param: str) -> None:
 #### 3. 注册到主CLI
 
 ```python
-# src/claude_clis/main.py
+# src/code_clis/main.py
 def register_tools() -> None:
     try:
         from .tools.newtool.cli import newtool
@@ -822,7 +822,7 @@ def register_tools() -> None:
 #### 1. 扩展配置模型
 
 ```python
-# src/claude_clis/shared/config.py
+# src/code_clis/shared/config.py
 class NewProviderConfig(BaseModel):
     api_key: str = ""
     model: str = "default-model"
@@ -836,7 +836,7 @@ class AIConfig(BaseModel):
 #### 2. 实现AI客户端
 
 ```python
-# src/claude_clis/shared/ai_client.py
+# src/code_clis/shared/ai_client.py
 def _get_model(self, provider: str) -> Model:
     if provider == "newprovider":
         config = self._config_manager.get_ai_config(provider)
@@ -852,7 +852,7 @@ def _get_model(self, provider: str) -> Model:
 #### 1. 创建读取器
 
 ```python
-# src/claude_clis/tools/doc2md/readers/newformat.py
+# src/code_clis/tools/doc2md/readers/newformat.py
 class NewFormatReader:
     def __init__(self) -> None:
         try:
@@ -869,7 +869,7 @@ class NewFormatReader:
 #### 2. 集成到处理器
 
 ```python
-# src/claude_clis/tools/doc2md/processor.py
+# src/code_clis/tools/doc2md/processor.py
 def __init__(self, cli_ctx: CLIContext) -> None:
     # ... 现有初始化代码
 
@@ -937,4 +937,4 @@ def get_supported_formats(self) -> list[str]:
 
 ---
 
-*本文档由 Claude CLI Tools 开发团队维护，最后更新：{{ current_date }}*
+*本文档由 Code CLI Tools 开发团队维护，最后更新：{{ current_date }}*

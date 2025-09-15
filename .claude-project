@@ -1,0 +1,85 @@
+{
+  "name": "code-clis",
+  "description": "AI-powered command line tools collection for document processing, Ollama management, and development automation",
+  "type": "python-cli",
+  "main_files": [
+    "src/code_clis/main.py",
+    "src/code_clis/commands/ollama.py",
+    "src/code_clis/commands/claude_code.py",
+    "src/code_clis/shared/utils.py",
+    "src/code_clis/shared/config.py"
+  ],
+  "key_directories": [
+    "src/code_clis/commands/",
+    "src/code_clis/tools/",
+    "src/code_clis/shared/",
+    "tests/"
+  ],
+  "documentation": [
+    "README.md",
+    "AI_SELF_DEVELOPMENT.md",
+    "AI_TOOLS_INTEGRATION.md",
+    "MCP_SETUP.md"
+  ],
+  "development": {
+    "package_manager": "uv",
+    "python_version": "3.11+",
+    "entry_point": "./code-clis",
+    "test_command": "pytest",
+    "format_command": "black src/ tests/",
+    "lint_command": "ruff check src/ tests/",
+    "type_check": "mypy src/"
+  },
+  "project_goals": [
+    "Provide unified CLI interface for AI tools",
+    "Simplify document processing and model management",
+    "Support multiple AI providers (Ollama, Gemini, Anthropic)",
+    "Enable AI tools to use code-clis as their toolkit",
+    "Maintain modern Python development practices"
+  ],
+  "architecture": {
+    "cli_framework": "Click",
+    "output_formatting": "Rich",
+    "json_processing": "orjson",
+    "http_client": "httpx",
+    "config_management": "YAML + Pydantic",
+    "ai_integration": "MCP + direct CLI calls"
+  },
+  "contribution_guidelines": {
+    "new_commands": "Add to src/code_clis/commands/ and register in main.py",
+    "json_support": "All commands must support --json output",
+    "error_handling": "Use CLIContext for consistent error reporting",
+    "testing": "Add tests in tests/ directory",
+    "documentation": "Update README.md and relevant guides"
+  },
+  "ai_instructions": {
+    "when_adding_features": [
+      "Read AI_SELF_DEVELOPMENT.md for detailed guidelines",
+      "Follow existing code patterns in commands/ directory",
+      "Ensure JSON output support for AI consumption",
+      "Add appropriate tests and documentation",
+      "Register new commands in main.py register_tools()"
+    ],
+    "code_style": [
+      "Use type hints throughout",
+      "Follow PEP 8 conventions",
+      "Use CLIContext for user interaction",
+      "Handle errors gracefully with informative messages",
+      "Support both human-readable and JSON output"
+    ],
+    "testing_approach": [
+      "Use pytest for all tests",
+      "Test both CLI interface and underlying logic",
+      "Mock external dependencies (HTTP calls, file operations)",
+      "Verify JSON output format",
+      "Test error conditions"
+    ]
+  },
+  "common_tasks": {
+    "add_new_tool": "Create new module in commands/, implement click commands, register in main.py",
+    "extend_ollama": "Add new subcommands to commands/ollama.py following existing patterns",
+    "improve_output": "Enhance rich formatting in utils.py or command-specific output",
+    "add_ai_provider": "Extend shared/ai_client.py with new provider support",
+    "create_plugin": "Design plugin interface and implement plugin loading system"
+  }
+}

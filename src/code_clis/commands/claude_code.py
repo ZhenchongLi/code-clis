@@ -41,7 +41,7 @@ def create_claude_command(
         "command": command,
         "working_directory": working_dir or ".",
         "tags": tags or [],
-        "version": "1.0.0"
+        "version": "1.0.0",
     }
 
 
@@ -49,33 +49,26 @@ def create_claude_command(
 def claude_code_cmd() -> None:
     """🔧 Claude Code integration commands
 
-    Register and manage claude-clis commands in Claude Code.
+    Register and manage code-clis commands in Claude Code.
     """
     pass
 
 
 @claude_code_cmd.command(name="register")
 @click.option(
-    "--name",
-    default="claude-clis",
-    help="Command name in Claude Code",
-    show_default=True
+    "--name", default="code-clis", help="Command name in Claude Code", show_default=True
 )
 @click.option(
     "--working-dir",
     default=None,
-    help="Working directory for commands (defaults to current)"
+    help="Working directory for commands (defaults to current)",
 )
-@click.option(
-    "--force",
-    is_flag=True,
-    help="Overwrite existing commands"
-)
+@click.option("--force", is_flag=True, help="Overwrite existing commands")
 @click.pass_obj
 def register(ctx: CLIContext, name: str, working_dir: str | None, force: bool) -> None:
-    """Register claude-clis commands to Claude Code.
+    """Register code-clis commands to Claude Code.
 
-    This creates Claude Code slash commands for all claude-clis tools,
+    This creates Claude Code slash commands for all code-clis tools,
     making them available directly in Claude Code sessions.
     """
     claude_dir = get_claude_dir()
@@ -91,12 +84,15 @@ def register(ctx: CLIContext, name: str, working_dir: str | None, force: bool) -
 
     # Get current working directory
     current_dir = working_dir or str(Path.cwd())
-    
-    # Get absolute path to claude-clis executable
+
+    # Get absolute path to code-clis executable
     import shutil
-    claude_clis_path = shutil.which("claude-clis")
-    if not claude_clis_path:
-        ctx.error("claude-clis not found in PATH. Please ensure it's installed and accessible.")
+
+    code_clis_path = shutil.which("code-clis")
+    if not code_clis_path:
+        ctx.error(
+            "code-clis not found in PATH. Please ensure it's installed and accessible."
+        )
         raise click.Abort()
 
     # Define commands to register
@@ -106,41 +102,101 @@ def register(ctx: CLIContext, name: str, working_dir: str | None, force: bool) -
             "config": create_claude_command(
                 name=f"/{name}-doc2md",
                 description="Convert documents to Markdown using AI",
-                command=f"{claude_clis_path} doc2md convert {{{{prompt}}}}",
+                command=f"{code_clis_path} doc2md convert {{{{prompt}}}}",
                 working_dir=current_dir,
-                tags=["document", "conversion", "ai", "markdown"]
-            )
+                tags=["document", "conversion", "ai", "markdown"],
+            ),
         },
         {
             "filename": f"{name}-doc2md-batch",
             "config": create_claude_command(
                 name=f"/{name}-doc2md-batch",
                 description="Batch convert documents to Markdown",
-                command=f"{claude_clis_path} doc2md batch {{{{prompt}}}}",
+                command=f"{code_clis_path} doc2md batch {{{{prompt}}}}",
                 working_dir=current_dir,
-                tags=["document", "conversion", "ai", "batch"]
-            )
+                tags=["document", "conversion", "ai", "batch"],
+            ),
+        },
+        {
+            "filename": f"{name}-ollama-start",
+            "config": create_claude_command(
+                name=f"/{name}-ollama-start",
+                description="Start Ollama server in background",
+                command=f"{code_clis_path} ollama start",
+                working_dir=current_dir,
+                tags=["ollama", "server", "management"],
+            ),
+        },
+        {
+            "filename": f"{name}-ollama-stop",
+            "config": create_claude_command(
+                name=f"/{name}-ollama-stop",
+                description="Stop Ollama server",
+                command=f"{code_clis_path} ollama stop",
+                working_dir=current_dir,
+                tags=["ollama", "server", "management"],
+            ),
+        },
+        {
+            "filename": f"{name}-ollama-status",
+            "config": create_claude_command(
+                name=f"/{name}-ollama-status",
+                description="Show Ollama server and models status",
+                command=f"{code_clis_path} ollama status",
+                working_dir=current_dir,
+                tags=["ollama", "status", "monitoring"],
+            ),
+        },
+        {
+            "filename": f"{name}-ollama-models",
+            "config": create_claude_command(
+                name=f"/{name}-ollama-models",
+                description="List available Ollama models",
+                command=f"{code_clis_path} ollama models",
+                working_dir=current_dir,
+                tags=["ollama", "models", "list"],
+            ),
+        },
+        {
+            "filename": f"{name}-ollama-pull",
+            "config": create_claude_command(
+                name=f"/{name}-ollama-pull",
+                description="Pull an Ollama model",
+                command=f"{code_clis_path} ollama pull {{{{prompt}}}}",
+                working_dir=current_dir,
+                tags=["ollama", "models", "download"],
+            ),
+        },
+        {
+            "filename": f"{name}-ollama-run",
+            "config": create_claude_command(
+                name=f"/{name}-ollama-run",
+                description="Run Ollama model with prompt",
+                command=f"{code_clis_path} ollama run {{{{prompt}}}}",
+                working_dir=current_dir,
+                tags=["ollama", "chat", "ai"],
+            ),
         },
         {
             "filename": f"{name}-config",
             "config": create_claude_command(
                 name=f"/{name}-config",
-                description="Manage claude-clis configuration",
-                command=f"{claude_clis_path} config {{{{prompt}}}}",
+                description="Manage code-clis configuration",
+                command=f"{code_clis_path} config {{{{prompt}}}}",
                 working_dir=current_dir,
-                tags=["configuration", "setup"]
-            )
+                tags=["configuration", "setup"],
+            ),
         },
         {
             "filename": f"{name}-help",
             "config": create_claude_command(
                 name=f"/{name}-help",
-                description="Show claude-clis help and available commands",
-                command=f"{claude_clis_path} --help",
+                description="Show code-clis help and available commands",
+                command=f"{code_clis_path} --help",
                 working_dir=current_dir,
-                tags=["help", "documentation"]
-            )
-        }
+                tags=["help", "documentation"],
+            ),
+        },
     ]
 
     registered_commands = []
@@ -150,14 +206,14 @@ def register(ctx: CLIContext, name: str, working_dir: str | None, force: bool) -
         cmd_file = commands_dir / f"{cmd_info['filename']}.json"
 
         if cmd_file.exists() and not force:
-            skipped_commands.append(cmd_info['config']['name'])
+            skipped_commands.append(cmd_info["config"]["name"])
             continue
 
         try:
-            with open(cmd_file, 'w', encoding='utf-8') as f:
-                json.dump(cmd_info['config'], f, indent=2)
+            with open(cmd_file, "w", encoding="utf-8") as f:
+                json.dump(cmd_info["config"], f, indent=2)
 
-            registered_commands.append(cmd_info['config']['name'])
+            registered_commands.append(cmd_info["config"]["name"])
 
         except Exception as e:
             ctx.error(f"Failed to register {cmd_info['config']['name']}: {e}")
@@ -169,12 +225,9 @@ def register(ctx: CLIContext, name: str, working_dir: str | None, force: bool) -
         table.add_column("Description", style="white")
 
         for cmd_info in commands_to_register:
-            cmd_name = cmd_info['config']['name']
+            cmd_name = cmd_info["config"]["name"]
             if cmd_name in registered_commands:
-                table.add_row(
-                    cmd_name,
-                    cmd_info['config']['description']
-                )
+                table.add_row(cmd_name, cmd_info["config"]["description"])
 
         console.print(table)
         console.print()
@@ -185,7 +238,7 @@ def register(ctx: CLIContext, name: str, working_dir: str | None, force: bool) -
                 f"⚠️  Skipped existing commands: {', '.join(skipped_commands)}\n"
                 f"Use --force to overwrite existing commands",
                 title="Skipped",
-                border_style="yellow"
+                border_style="yellow",
             )
         )
         console.print()
@@ -193,14 +246,23 @@ def register(ctx: CLIContext, name: str, working_dir: str | None, force: bool) -
     console.print(
         Panel(
             "🎉 Commands registered successfully!\n\n"
-            "You can now use these commands in Claude Code:\n"
-            f"• {name}-doc2md <file.pdf>\n"
-            f"• {name}-doc2md-batch <directory>\n"
-            f"• {name}-config show\n"
-            f"• {name}-help\n\n"
+            "You can now use these commands in Claude Code:\n\n"
+            "📄 Document Tools:\n"
+            f"• /{name}-doc2md <file.pdf>\n"
+            f"• /{name}-doc2md-batch <directory>\n\n"
+            "🦙 Ollama Management:\n"
+            f"• /{name}-ollama-start\n"
+            f"• /{name}-ollama-stop\n"
+            f"• /{name}-ollama-status\n"
+            f"• /{name}-ollama-models\n"
+            f"• /{name}-ollama-pull <model>\n"
+            f'• /{name}-ollama-run <model> --prompt "Hello"\n\n'
+            "⚙️ Configuration:\n"
+            f"• /{name}-config show\n"
+            f"• /{name}-help\n\n"
             f"📁 Commands saved to: {commands_dir}",
             title="Registration Complete",
-            border_style="green"
+            border_style="green",
         )
     )
 
@@ -208,19 +270,16 @@ def register(ctx: CLIContext, name: str, working_dir: str | None, force: bool) -
 @claude_code_cmd.command(name="unregister")
 @click.option(
     "--name",
-    default="claude-clis",
+    default="code-clis",
     help="Command name prefix to unregister",
-    show_default=True
+    show_default=True,
 )
 @click.option(
-    "--all",
-    "unregister_all",
-    is_flag=True,
-    help="Unregister all claude-clis commands"
+    "--all", "unregister_all", is_flag=True, help="Unregister all code-clis commands"
 )
 @click.pass_obj
 def unregister(ctx: CLIContext, name: str, unregister_all: bool) -> None:
-    """Unregister claude-clis commands from Claude Code."""
+    """Unregister code-clis commands from Claude Code."""
     commands_dir = get_commands_dir()
 
     if not commands_dir.exists():
@@ -228,7 +287,7 @@ def unregister(ctx: CLIContext, name: str, unregister_all: bool) -> None:
         return
 
     # Find commands to remove
-    pattern = f"{name}-*" if not unregister_all else "claude-clis-*"
+    pattern = f"{name}-*" if not unregister_all else "code-clis-*"
     command_files = list(commands_dir.glob(f"{pattern}.json"))
 
     if not command_files:
@@ -239,11 +298,11 @@ def unregister(ctx: CLIContext, name: str, unregister_all: bool) -> None:
     for cmd_file in command_files:
         try:
             # Read command info for display
-            with open(cmd_file, 'r', encoding='utf-8') as f:
+            with open(cmd_file, encoding="utf-8") as f:
                 cmd_config = json.load(f)
 
             cmd_file.unlink()
-            removed_commands.append(cmd_config.get('name', cmd_file.stem))
+            removed_commands.append(cmd_config.get("name", cmd_file.stem))
 
         except Exception as e:
             ctx.error(f"Failed to remove {cmd_file.name}: {e}")
@@ -251,9 +310,10 @@ def unregister(ctx: CLIContext, name: str, unregister_all: bool) -> None:
     if removed_commands:
         console.print(
             Panel(
-                f"🗑️  Removed commands:\n" + "\n".join(f"• {cmd}" for cmd in removed_commands),
+                "🗑️  Removed commands:\n"
+                + "\n".join(f"• {cmd}" for cmd in removed_commands),
                 title="Unregistration Complete",
-                border_style="red"
+                border_style="red",
             )
         )
     else:
@@ -263,13 +323,13 @@ def unregister(ctx: CLIContext, name: str, unregister_all: bool) -> None:
 @claude_code_cmd.command(name="list")
 @click.option(
     "--name",
-    default="claude-clis",
+    default="code-clis",
     help="Filter by command name prefix",
-    show_default=True
+    show_default=True,
 )
 @click.pass_obj
 def list_commands(ctx: CLIContext, name: str) -> None:
-    """List registered claude-clis commands in Claude Code."""
+    """List registered code-clis commands in Claude Code."""
     commands_dir = get_commands_dir()
 
     if not commands_dir.exists():
@@ -290,13 +350,13 @@ def list_commands(ctx: CLIContext, name: str) -> None:
 
     for cmd_file in sorted(command_files):
         try:
-            with open(cmd_file, 'r', encoding='utf-8') as f:
+            with open(cmd_file, encoding="utf-8") as f:
                 cmd_config = json.load(f)
 
             table.add_row(
-                cmd_config.get('name', 'N/A'),
-                cmd_config.get('description', 'N/A'),
-                ', '.join(cmd_config.get('tags', []))
+                cmd_config.get("name", "N/A"),
+                cmd_config.get("description", "N/A"),
+                ", ".join(cmd_config.get("tags", [])),
             )
 
         except Exception as e:
@@ -318,7 +378,7 @@ def status(cli_ctx: CLIContext) -> None:
     # Count registered commands
     registered_count = 0
     if commands_dir.exists():
-        registered_count = len(list(commands_dir.glob("claude-clis-*.json")))
+        registered_count = len(list(commands_dir.glob("code-clis-*.json")))
 
     # Create status table
     table = Table(title="🔧 Claude Code Integration Status")
@@ -329,19 +389,19 @@ def status(cli_ctx: CLIContext) -> None:
     table.add_row(
         "Claude Code",
         "✅ Installed" if claude_installed else "❌ Not Found",
-        str(claude_dir) if claude_installed else "Install Claude Code first"
+        str(claude_dir) if claude_installed else "Install Claude Code first",
     )
 
     table.add_row(
         "Commands Directory",
         "✅ Available" if commands_dir.exists() else "⚠️  Not Created",
-        str(commands_dir)
+        str(commands_dir),
     )
 
     table.add_row(
         "Registered Commands",
         f"📊 {registered_count} commands",
-        "Use 'list' command to see details"
+        "Use 'list' command to see details",
     )
 
     console.print(table)
@@ -351,9 +411,9 @@ def status(cli_ctx: CLIContext) -> None:
         console.print(
             Panel(
                 "💡 No commands registered yet!\n\n"
-                "Run: claude-clis claude-code register\n"
-                "to register all claude-clis commands in Claude Code.",
+                "Run: code-clis claude-code register\n"
+                "to register all code-clis commands in Claude Code.",
                 title="Quick Start",
-                border_style="blue"
+                border_style="blue",
             )
         )

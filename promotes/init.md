@@ -14,7 +14,7 @@ claude-clis/
 ├── pyproject.toml          # 现代 Python 项目配置
 ├── README.md               # 项目说明文档
 ├── src/
-│   └── claude_clis/
+│   └── code_clis/
 │       ├── __init__.py
 │       ├── main.py         # 主入口，工具选择器
 │       ├── shared/         # 共享模块
@@ -111,7 +111,7 @@ claude-clis install-tool tool-name  # 为未来扩展预留
 ### 1. pyproject.toml 配置
 - 使用现代 Python 项目配置格式
 - **设置 Python 版本要求: `requires-python = ">=3.9"`**
-- 设置正确的项目入口点 `claude-clis = "claude_clis.main:main"`
+- 设置正确的项目入口点 `claude-clis = "code_clis.main:main"`
 - 包含所有必要依赖
 - 支持可选依赖分组（如 `doc2md` 相关的依赖）
 - **配置 mypy 和其他工具的设置**

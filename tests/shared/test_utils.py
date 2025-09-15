@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from claude_clis.shared.utils import (
+from code_clis.shared.utils import (
     CLIContext,
     FileProcessor,
     format_duration,

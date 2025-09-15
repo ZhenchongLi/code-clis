@@ -53,13 +53,13 @@ class Config(BaseSettings):
     tools: ToolsConfig = Field(default_factory=ToolsConfig)
 
     class Config:
-        env_prefix = "CLAUDE_CLIS_"
+        env_prefix = "CODE_CLIS_"
         env_nested_delimiter = "_"
 
 
 class ConfigManager:
     def __init__(self) -> None:
-        self._config_dir = Path.home() / ".claude-clis"
+        self._config_dir = Path.home() / ".code-clis"
         self._config_file = self._config_dir / "config.yaml"
         self._config: Config | None = None
 
@@ -96,7 +96,7 @@ class ConfigManager:
             raise ValueError("No config to save")
 
         self.ensure_config_dir()
-        
+
         # Convert to dict and save
         config_dict = self._config.model_dump(exclude_unset=False)
         with open(self._config_file, "w", encoding="utf-8") as f:
@@ -105,12 +105,12 @@ class ConfigManager:
     def get_ai_provider(self, override: str | None = None) -> str:
         if override:
             return override
-        
+
         # Check environment variable
-        env_provider = os.getenv("CLAUDE_CLIS_AI_PROVIDER")
+        env_provider = os.getenv("CODE_CLIS_AI_PROVIDER")
         if env_provider:
             return env_provider
-            
+
         # Use config file default
         config = self.load_config()
         return config.ai.provider
@@ -118,7 +118,7 @@ class ConfigManager:
     def get_ai_config(self, provider: str | None = None) -> dict[str, Any]:
         config = self.load_config()
         provider = provider or self.get_ai_provider()
-        
+
         if provider == "gemini":
             return config.ai.gemini.model_dump()
         elif provider == "ollama":
@@ -130,26 +130,26 @@ class ConfigManager:
 
     def set_config_value(self, key: str, value: Any) -> None:
         config = self.load_config()
-        
+
         # Handle nested keys like "ai.provider" or "ai.gemini.api_key"
         keys = key.split(".")
         target = config
-        
+
         for k in keys[:-1]:
             target = getattr(target, k)
-        
+
         setattr(target, keys[-1], value)
         self.save_config(config)
 
     def get_config_value(self, key: str) -> Any:
         config = self.load_config()
-        
+
         keys = key.split(".")
         target = config
-        
+
         for k in keys:
             target = getattr(target, k)
-        
+
         return target
 
     def show_config(self) -> dict[str, Any]:

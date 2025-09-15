@@ -5,7 +5,7 @@
       "name": "Debug CLI",
       "type": "debugpy",
       "request": "launch",
-      "module": "claude_clis.main",
+      "module": "code_clis.main",
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}",
       "env": {
