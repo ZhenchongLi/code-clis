@@ -13,6 +13,35 @@ A modern collection of AI-powered CLI tools for document processing, content gen
 
 ## Available Tools
 
+### 🌐 url2md - URL to Markdown Converter
+
+Convert web articles (especially WeChat public account articles) to clean, structured Markdown:
+
+```bash
+# Convert WeChat article
+uv run ./code-clis url2md convert "https://mp.weixin.qq.com/s/..."
+
+# Convert general web article
+uv run ./code-clis url2md convert "https://example.com/article" -o output.md
+
+# Use Playwright for anti-crawler sites
+uv run ./code-clis url2md convert "https://example.com/article" --use-playwright
+
+# Batch convert URLs from file
+uv run ./code-clis url2md batch urls.txt --output-dir ./articles/
+
+# Preview article without conversion
+uv run ./code-clis url2md preview "https://example.com/article"
+```
+
+**Supported features:**
+- WeChat public account articles (mp.weixin.qq.com) with specialized parsing
+- General web articles and blogs with smart content extraction
+- Anti-crawler protection using Playwright browser automation
+- Cookie-based authentication for protected content
+- Batch processing from URL lists
+- Multiple output styles (technical, academic, business, casual)
+
 ### 🦙 ollama - Ollama Management
 
 Manage Ollama server and models with convenient CLI commands:
@@ -139,6 +168,9 @@ uv run ./code-clis ollama run llama3.2
 
 # Convert documents
 uv run ./code-clis doc2md convert document.pdf
+
+# Convert web articles
+uv run ./code-clis url2md convert "https://mp.weixin.qq.com/s/..."
 ```
 
 ### 2. Initialize Configuration
@@ -221,6 +253,10 @@ code-clis claude-code status
 📄 **Document Tools:**
 - `/code-clis-doc2md <file.pdf>` - Convert documents to Markdown
 - `/code-clis-doc2md-batch <directory>` - Batch convert documents
+
+🌐 **Web Tools:**
+- `/code-clis-url2md-convert <url>` - Convert web articles to Markdown
+- `/code-clis-url2md-batch <urls-file>` - Batch convert URLs
 
 🦙 **Ollama Management:**
 - `/code-clis-ollama-start` - Start Ollama server

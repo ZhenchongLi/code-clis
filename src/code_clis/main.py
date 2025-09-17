@@ -43,6 +43,7 @@ def main(ctx: click.Context, verbose: bool, quiet: bool, json: bool) -> None:
 
     **Available Tools:**
     - `doc2md`: Convert documents (PDF, DOCX) to Markdown using AI
+    - `url2md`: Convert web articles to Markdown using AI
 
     **Quick Start:**
     ```bash
@@ -204,6 +205,7 @@ def show_tools_list(cli_ctx: CLIContext) -> None:
     """Display available tools in a formatted table"""
     tools = [
         ["doc2md", "Convert documents to Markdown", "PDF, DOCX → Markdown"],
+        ["url2md", "Convert web articles to Markdown", "URLs → Markdown"],
         ["config", "Manage configuration", "AI providers, API keys"],
         ["claude-code", "Claude Code integration", "Register CLI commands"],
         ["ollama", "Ollama management", "Server, models, chat"],
@@ -215,6 +217,7 @@ def show_tools_list(cli_ctx: CLIContext) -> None:
     cli_ctx.info("\n💡 Quick Start:")
     cli_ctx.info("  1. code-clis config init")
     cli_ctx.info("  2. code-clis doc2md convert file.pdf")
+    cli_ctx.info("  3. code-clis url2md convert https://example.com/article")
     cli_ctx.info("\n📖 Use --help with any command for detailed information")
 
 
@@ -248,6 +251,14 @@ def register_tools() -> None:
     except ImportError as e:
         # Handle gracefully if optional tools are not available
         print_error(f"Failed to load doc2md tool: {e}")
+
+    try:
+        from .tools.url2md.cli import url2md
+
+        main.add_command(url2md)
+    except ImportError as e:
+        # Handle gracefully if optional tools are not available
+        print_error(f"Failed to load url2md tool: {e}")
 
     try:
         from .commands.claude_code import claude_code_cmd
